@@ -29,6 +29,12 @@ summary is sent back to the user, simulating a "handoff" to the sales team.
 - `test_flow.py` – sample script simulating full conversations with two
   test users; run this to see input/output for the demo/screenshots.
 
+### Prerequisites
+- Python 3.10+ installed (tested on Python 3.14)
+- pip (comes with Python)
+- A free [Twilio](https://twilio.com/try-twilio) account (only needed if you want to test with real WhatsApp messages)
+- [ngrok](https://ngrok.com/download) (only needed for local testing with real WhatsApp — not needed if the server is deployed to a public host like Render)
+
 ### How to run it
 
 1. Install dependencies:
@@ -53,9 +59,47 @@ summary is sent back to the user, simulating a "handoff" to the sales team.
    ```
 
 4. To connect with real WhatsApp via Twilio Sandbox:
-   - Set the Twilio Sandbox webhook URL to `https://<your-server>/webhook`
-   - Twilio will POST `From` and `Body` form fields for every incoming
-     WhatsApp message, which this module handles automatically.
+
+   a. **Create a Twilio account** at https://twilio.com/try-twilio (choose the
+      free "Trial" plan — no cost, sufficient for testing/demo purposes).
+
+   b. **Activate the WhatsApp Sandbox**: in the Twilio Console, go to
+      `Messaging → Try it out → Send a WhatsApp message`. You'll see a
+      Twilio WhatsApp number (e.g. `+1 415 523 8886`) and a join code
+      (e.g. `join busy-mill`).
+
+   c. **Connect your phone to the sandbox**: from your own WhatsApp, send
+      the join code (e.g. `join busy-mill`) to that Twilio number. You
+      should get a reply confirming you're connected. Any phone number
+      can be used to join — it doesn't need to match the number used to
+      sign up for Twilio.
+
+   d. **Expose your local server to the internet with ngrok** (skip this
+      step if deploying to a public host like Render/Railway instead):
+      - Download ngrok from https://ngrok.com/download and sign up for a
+        free account to get an authtoken.
+      - Run: `ngrok config add-authtoken YOUR_AUTHTOKEN`
+      - With the FastAPI server already running (`uvicorn main:app --reload`)
+        in one terminal, open a **second** terminal and run:
+        `ngrok http 8000`
+      - ngrok will print a public URL like
+        `https://xxxx-xx-xx.ngrok-free.app`. Keep this terminal open —
+        closing it stops the tunnel.
+
+   e. **Set the webhook URL in Twilio**: on the same Sandbox page, click
+      the "Sandbox settings" tab. In the "When a message comes in" field,
+      enter your public URL + `/webhook`, e.g.:
+      `https://xxxx-xx-xx.ngrok-free.app/webhook`
+      Make sure the method is set to `POST`, then click Save.
+
+   f. **Test it**: send any message (e.g. "Hi") from your WhatsApp to the
+      Twilio sandbox number. The bot should reply immediately, walking
+      you through the name/contact/interest questions.
+
+   Note: the ngrok free tier generates a new URL every time it's restarted,
+   so the Twilio webhook URL will need to be updated again after restarting
+   ngrok. Deploying to a host like Render/Railway avoids this by giving a
+   permanent URL.
 
 ### Integration notes for the group
 - Other modules can call `GET /leads` to pull collected lead data
