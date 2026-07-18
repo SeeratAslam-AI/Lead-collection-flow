@@ -114,6 +114,23 @@ summary is sent back to the user, simulating a "handoff" to the sales team.
   Redis or a DB table) — noted here as a known limitation / future
   improvement.
 
+### Deployment considerations
+For this demo, the bot was tested end-to-end on real WhatsApp using the
+Twilio Sandbox with ngrok exposing the local FastAPI server (see setup
+steps above). We also explored deploying to free hosting platforms for a
+permanent public URL:
+- **Render** requires payment card verification even on its free instance
+  tier (no charge, but verification is mandatory).
+- **PythonAnywhere**'s free tier does not support the threading required
+  to run async frameworks like FastAPI under its WSGI-based workers,
+  causing request timeouts (HARAKIRI worker kills) even with an ASGI-to-WSGI
+  adapter (`a2wsgi`) in place.
+
+For a production deployment with a permanent public URL, a paid hosting
+tier (Render Starter, Railway, etc.) or a proper ASGI-compatible host
+would be needed. This is noted as a known limitation/future improvement
+rather than a blocker for the current demo scope.
+
 ### Known limitations (for the report)
 - Name extraction uses simple filler-word stripping rather than a full
   NLP model (spaCy NER); works well for typical short replies but is not
